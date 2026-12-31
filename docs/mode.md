@@ -247,7 +247,7 @@ Until 2026-12-23 on the test map `vip_lab` and on the old as_oilrig remake (1 hu
 - On 2026-12-30 and 31, on Wild, after the owner saw the VIP and its escort wait for each other. No fights in the first two.
   - Three runs of a minute: the bot VIP was never the nearest to the helicopter (277 samples) and never walked back.
   - The new flight, in pictures: clear of the rocks. A box of rotor size touched nothing after the first 2.5 s, just off the ground.
-  - The VIP's model was on in all 33 rounds looked at. The small picture in the top bar and scoreboard stays the CT's: no script call reaches it.
+  - The VIP's model was on in all 30 rounds looked at. The small picture in the top bar and scoreboard stays the CT's: no script call reaches it.
   - Bot matches, no errors: Wild 3 escapes in 6 rounds, Dust II 1 in 7, one timeout.
 - Bot matches before that, no errors: Wild 3 escapes in 9 rounds, Dust II 2 in 14. When the VIP walked first and waited for stragglers: Wild 5 in
   10, Dust II 8 in 27. Before it waited at all: Wild 23 in 32, Dust II 8 in 21.
