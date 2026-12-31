@@ -34,7 +34,7 @@ The mode should run on many maps. **The first map is not decided.** In order:
 | Matinee (Workshop 3643838992), hostage | Seen in game, mode not attached. The Ts' side is indoors, no place for the helicopter |
 | Raid (Workshop 3494981432), hostage | Seen in game, mode not attached. The Ts start in a garage beside a yard; the author calls parts of its art uneven |
 | Office (CS2's own), hostage | Seen in game, mode not attached. Few routes. The sides would swap: the VIP starts in the offices and leaves through the building. The CTs' start is under a roof; the yards outside are small, room for the helicopter not measured |
-| Assault (Workshop 3694043544), hostage | Seen in game, mode not attached. A warehouse and the streets round it. The sides would swap, with the helicopter in the street, where wires cross; room not measured |
+| Assault (Workshop 3694043544), hostage | The mode works, tried at the owner's request (2026-12-31). Sides swapped: the VIP starts at the back of the warehouse, the Ts in the CTs' old yard, the helicopter (at 0.9 size) on the north-east street corner, about 2500 units away, some 40 s on foot. Awaits the owner's verdict |
 
 **Not tested, needs other people or settings:** the HUD running in other languages (the length of its texts was checked in all 29).
 

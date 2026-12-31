@@ -109,7 +109,7 @@ two Workshop maps, one bomb map and one hostage map.
 | `assassination_hud` | `custom_hud_layout` | yes | `layout` = `panorama/layout/custom_game/assassination_hud.vxml`, `observable` 1 |
 | `vip_escape` | `trigger_multiple` | yes | `spawnflags` 1 (players), `wait` 0.1. The escape zone |
 | `vip_escape_radar` | `radar_element` | no | In the middle of the zone, `element_type` 0, `element_color` 6 |
-| `helicopter` | `prop_dynamic` | no | `models/mcp_n/assassination_helicopter/assassination_helicopter.vmdl`, idle clip `idle` looping, `AnimateOnServer` 1. It needs flat ground of about 600 x 650 units and open sky straight above |
+| `helicopter` | `prop_dynamic` | no | `models/mcp_n/assassination_helicopter/assassination_helicopter.vmdl`, idle clip `idle` looping, `AnimateOnServer` 1. It needs flat ground of about 600 x 650 units and open sky straight above, free of walls and posts for 340 units round the mast: the rotor reaches 330. `modelscale` 0.9 makes that 300 |
 | `helicopter_rotor` | `point_soundevent` | no | `assassination.rotor`, parented to the helicopter's `root` attachment |
 
 The helicopter model has no collision. Where players can reach it, add invisible boxes round its body.
@@ -236,7 +236,7 @@ Until 2026-12-23 on the test map `vip_lab` and on the old as_oilrig remake (1 hu
   escaped in 23 of 32 rounds, with the design before it in 19 of 34: no difference that this many rounds could show.
 - The VIP pick with one person and five bots on CT, 16 rounds on Wild (2026-12-26): the person 3 times, each bot 1 to 4, never twice in a row.
 - On 2026-12-26, on Wild after the owner's play test. Boarding as a person: seen in pictures from the seat, normal start in the next round.
-  Landing and takeoff: seen in pictures, and a box of rotor size touched nothing once it was off the ground. The bot VIP, watched for one
+  Landing and takeoff: seen in pictures, and a box 245 units to each side touched nothing once it was off the ground (the rotor reaches 330). The bot VIP, watched for one
   round without fights: it waited, the lead went first, and it arrived with escorts 70 to 130 units away.
 - On 2026-12-26 and 30, on Wild, after the owner saw no bot leave the base on another route, and a bot VIP that led. No fights in these tests.
   - A VIP flown 2600 units west or south out of the base, over ground without a way for bots: before, all four stood in the base for good;
@@ -246,9 +246,13 @@ Until 2026-12-23 on the test map `vip_lab` and on the old as_oilrig remake (1 hu
   - A person who turns back is still stopped by a bot in 21 to 39 % of the samples (three runs), mostly in narrow places.
 - On 2026-12-30 and 31, on Wild, after the owner saw the VIP and its escort wait for each other. No fights in the first two.
   - Three runs of a minute: the bot VIP was never the nearest to the helicopter (277 samples) and never walked back.
-  - The new flight, in pictures: clear of the rocks. A box of rotor size touched nothing after the first 2.5 s, just off the ground.
+  - The new flight, in pictures: clear of the rocks. A box 245 units to each side touched nothing after the first 2.5 s, just off the ground;
+    the rotor reaches 330, so its tips were not checked.
   - The VIP's model was on in all 30 rounds looked at. The small picture in the top bar and scoreboard stays the CT's: no script call reaches it.
   - Bot matches, no errors: Wild 3 escapes in 6 rounds, Dust II 1 in 7, one timeout.
+- On 2026-12-31, on a private copy of Assault, sides swapped: the flight checked with a ring of the rotor's true size, landing clear, takeoff one
+  touch of 16 units in 105 samples. Bot matches: 6 escapes in 10 rounds, no errors. In five more, followed step by step, the VIP always took the
+  east gate and the east road; two escapes, three deaths, all on that road. Not played by a person yet.
 - Bot matches before that, no errors: Wild 3 escapes in 9 rounds, Dust II 2 in 14. When the VIP walked first and waited for stragglers: Wild 5 in
   10, Dust II 8 in 27. Before it waited at all: Wild 23 in 32, Dust II 8 in 21.
 - The CS2 crashes of 2026-12-24 and 25 were not the mode's. The test scripts ran under Git Bash's `timeout`, which ends CS2 from outside;
