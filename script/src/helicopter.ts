@@ -25,14 +25,14 @@ export function takeOff(vip: CSPlayerPawn | undefined): void {
     parentname: ENT.helicopter, parentAttachmentName: 'root' }])[0];
   if (!seat) return;
   aboard = vip;
-  void ride(vip, seat, (craft.GetAbsAngles().yaw * Math.PI) / 180);
+  void ride(vip, seat);
 }
 
 /** A player can't be parented to the craft (that threw them under the map), so each tick moves the VIP to the seat. */
-async function ride(vip: CSPlayerPawn, seat: Entity, yaw: number): Promise<void> {
+async function ride(vip: CSPlayerPawn, seat: Entity): Promise<void> {
   vip.SetMoveType(CSMoveType.NONE);
   while (aboard === vip && vip.IsValid() && vip.IsAlive() && seat.IsValid()) {
-    const at = seat.GetAbsOrigin();
+    const at = seat.GetAbsOrigin(), yaw = (seat.GetAbsAngles().yaw * Math.PI) / 180;
     vip.Move({ position: { x: at.x + CABIN.x * Math.cos(yaw), y: at.y + CABIN.x * Math.sin(yaw), z: at.z + CABIN.z }, velocity: { x: 0, y: 0, z: 0 } });
     await Instance.Delay(0);
   }

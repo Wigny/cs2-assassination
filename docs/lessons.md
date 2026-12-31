@@ -40,6 +40,8 @@ failed, so that it is not tried the same way again. The short rules are in [CLAU
   that no clean way exists. The owner had to ask. The clean way was there: the script decides, the bots walk to named places, as in Rush.
 - **Tested the escort on one route only.** The test VIP always walked the main road, where bots can follow. The owner took another way and no
   bot left the base. Test the ways a player may take, places bots can't reach included.
+- **Let two sides wait for each other.** The escort waited for the VIP to follow and the VIP for the escort to set out. A timer hid it from the
+  tests. Only one side may wait, and a test must measure how long everyone stands.
 - **Caused the crashes it reported.** Three CS2 crashes were listed as unexplained; its own time limit on the test scripts had ended CS2.
   Check what the test did to the game before blaming the game or the mode, and never start CS2 under `timeout`.
 

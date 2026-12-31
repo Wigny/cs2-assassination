@@ -49,19 +49,21 @@ round end
   (decisions.md, 2026-12-22).
 - **Helicopter** (`helicopter.ts`): plays `landing` at round start and `takeoff` on the escape. The landing takes 11.4 s, so
   a freeze time of 15 s has it down before anyone arrives. Its clips are marked as looping in the model, so the script plays them once.
-  It comes down and goes up straight over the pad and flies sideways only above 1200 units, so walls around the pad don't matter.
+  It comes in on a curve that slows while it sinks, turns onto the pad's heading and hovers before it touches down; it leaves the same way
+  round. Below 900 units it keeps within about 110 units of the pad's middle, so walls around the pad don't matter.
 - **The VIP flies off with it.** From the escape to the next round the script moves the VIP each tick (`Move`) to a seat in the cabin, by the
   open door: a person sees the flight from there. The seat is an entity spawned with `parentname` and `parentAttachmentName`, the only way
   found that follows the clip. A player can't be parented to it: that threw them under the map, into the next round too.
 - **Bots** play the objective (`bots.ts` and `addon/scripts/ai/assassination/bt_default.kv3`). As in Valve's Rush, the script sets
   `mp_bot_ai_bt`, and the tree walks the bots to named markers. The script decides where the markers are; the tree senses nothing of ours.
   - **CTs:** two have the role "point", the others "cover", each with its own marker.
-  - **A bot is the VIP:** it has its own marker and is never the first. It stands until a bot has moved 200 units farther away, then follows that
+  - **A bot is the VIP:** it has its own marker and is never the first. It stands until a bot has moved 100 units farther away, then follows that
     lead on the lead's own path, 300 units back. When the lead dies it takes the next bot ahead of it. It waits for a person among the CTs who
-    is more than 700 units away. After 5 s in one place it walks on alone for 10 s. The tree knows the VIP by its money: the mode holds it, so
+    is on the way to it from behind and more than 700 units away. After 5 s in one place it walks on alone for 5 s. The tree knows the VIP by its money: the mode holds it, so
     its `AccountBalance` is 0. A CT that has spent its last dollar walks with the VIP too.
   - **The escort** is the same for a person and a bot, also after a person takes over the bot: 1.6's "You take the point" and "Cover me". The point marker is on the
-    helicopter, until one of the bots is 500 units ahead of the way the VIP walks: then it stays there until the VIP is near. Leads more than
+    helicopter, until one of the bots is 500 units ahead of the way the VIP walks: then it stays there until the VIP is near.
+    A bot that starts so far ahead must first go 300 units: else it waits for the VIP while the VIP waits for it. Leads more than
     1000 units off, because the VIP took another way, come back to it. The cover marker is 200 units back on the
     VIP's own path, and retreats along it when the VIP turns back. When a bot is within 120 units of the VIP, it moves for a second to a
     free place beside it, found with traces. Teammates stay as solid as the server has them (`mp_solid_teammates` is not touched).
@@ -242,7 +244,12 @@ Until 2026-12-23 on the test map `vip_lab` and on the old as_oilrig remake (1 hu
   - The upper route, walked by script: the farthest escort was up to 2400 units behind, now up to about 1450.
   - The bot VIP, three runs of a minute: nearer to the helicopter than every escort in 2 of 275 samples, and it never walked back.
   - A person who turns back is still stopped by a bot in 21 to 39 % of the samples (three runs), mostly in narrow places.
-- Bot matches with this, no errors: Wild 3 escapes in 9 rounds, Dust II 2 in 14. When the VIP walked first and waited for stragglers: Wild 5 in
+- On 2026-12-30 and 31, on Wild, after the owner saw the VIP and its escort wait for each other. No fights in the first two.
+  - Three runs of a minute: the bot VIP was never the nearest to the helicopter (277 samples) and never walked back.
+  - The new flight, in pictures: clear of the rocks. A box of rotor size touched nothing after the first 2.5 s, just off the ground.
+  - The VIP's model was on in all 33 rounds looked at. The small picture in the top bar and scoreboard stays the CT's: no script call reaches it.
+  - Bot matches, no errors: Wild 3 escapes in 6 rounds, Dust II 1 in 7, one timeout.
+- Bot matches before that, no errors: Wild 3 escapes in 9 rounds, Dust II 2 in 14. When the VIP walked first and waited for stragglers: Wild 5 in
   10, Dust II 8 in 27. Before it waited at all: Wild 23 in 32, Dust II 8 in 21.
 - The CS2 crashes of 2026-12-24 and 25 were not the mode's. The test scripts ran under Git Bash's `timeout`, which ends CS2 from outside;
   CS2 then crashes while it shuts down (`client.dll`, clearing its game coordinator data). Repeated on plain Dust II without the mode.

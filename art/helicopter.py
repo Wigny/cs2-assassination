@@ -814,12 +814,16 @@ def preview(out):
         bpy.ops.render.render(write_still=True)
 
 
-# ---- Flight: straight down and straight up beside the pad's own column of air, so that any place with open sky will do.
-# It comes and goes sideways only above CLEAR, over whatever stands around the pad. ----
+# ---- Flight: a curved way in that slows while it sinks, a turn onto the pad's heading, a hover; out the same way round.
+# Below 900 units it keeps within about 110 units of the pad's middle, so any place with open sky will do. ----
 FPS, ROTOR, TAIL = 30, 30, 72     # degrees a frame: whole turns in every clip, so the clips join without a jump
 CLIPS = {"landing": 360, "idle": 60, "takeoff": 420}
 DOWN = 11.4                       # seconds: wheels on the deck
-CLEAR = 1200                      # height above which it flies sideways
+# seconds: x ahead, y left, z up from the parked spot, the nose's heading to the left in degrees
+LAND = [(-1.5, -5800, -2350, 1850, 22), (0, -4150, -1660, 1720, 22), (1.5, -2600, -1050, 1570, 23), (3, -1330, -560, 1390, 25), (4.4, -520, -230, 1150, 29),
+        (5.8, -110, -60, 850, 33), (7.2, 30, 10, 510, 27), (8.4, 25, 10, 250, 10), (9.6, 5, 0, 95, 0), (10.4, 0, 0, 42, 0), (DOWN, 0, 0, 0, 0), (99, 0, 0, 0, 0)]
+LEAVE = [(-9, 0, 0, 0, 0), (0.6, 0, 0, 0, 0), (1.8, 0, 0, 55, 0), (2.8, 0, 0, 95, 3), (4.2, 10, 4, 300, 16), (5.6, 40, 16, 600, 25), (7, 110, 50, 910, 28),
+         (8.4, 420, 200, 1150, 30), (10, 1250, 640, 1350, 33), (12, 2900, 1650, 1540, 36), (14, 5000, 3150, 1720, 38), (15.5, 6700, 4450, 1850, 39)]
 
 
 def ease(t, a, b):
@@ -827,18 +831,36 @@ def ease(t, a, b):
     return u * u * (3 - 2 * u)
 
 
+def along(keys, t):
+    """Through the keys without overshooting them (monotone cubic), softened over a second so that it never jerks."""
+    def at(u):
+        u = min(max(u, keys[0][0]), keys[-1][0] - 1e-6)
+        i = next(k for k in range(len(keys) - 1) if u < keys[k + 1][0])
+        def slope(k, c):
+            if k in (0, len(keys) - 1):
+                k = min(k, len(keys) - 2)
+                return (keys[k + 1][c] - keys[k][c]) / (keys[k + 1][0] - keys[k][0])
+            h0, h1 = keys[k][0] - keys[k - 1][0], keys[k + 1][0] - keys[k][0]
+            s0, s1 = (keys[k][c] - keys[k - 1][c]) / h0, (keys[k + 1][c] - keys[k][c]) / h1
+            return 0.0 if s0 * s1 <= 0 else 3 * (h0 + h1) / ((2 * h1 + h0) / s0 + (h1 + 2 * h0) / s1)
+        h = keys[i + 1][0] - keys[i][0]
+        s = (u - keys[i][0]) / h
+        return [(2 * s ** 3 - 3 * s * s + 1) * keys[i][c] + (s ** 3 - 2 * s * s + s) * h * slope(i, c)
+                + (3 * s * s - 2 * s ** 3) * keys[i + 1][c] + (s ** 3 - s * s) * h * slope(i + 1, c) for c in range(1, 5)]
+    n = 9
+    soft = [at(t + 0.6 * (k / n)) for k in range(-n, n + 1)]
+    w = [math.cos(math.pi * k / (2 * n + 2)) ** 2 for k in range(-n, n + 1)]
+    return [sum(a * p[c] for a, p in zip(w, soft)) / sum(w) for c in range(4)]
+
+
 def track(clip, t):
     """Where the mast's foot is: x ahead, y left, z up from the parked spot."""
     if clip == "landing":
-        # Over the pad at 5 s, still CLEAR above it; then down, slower and slower, the last 90 at walking pace.
-        far = max(0.0, 1 - t / 5.0)
-        fall = min(1.0, max(0.0, (t - 3.4) / 6.0))
-        fall = fall * fall * (3 - 2 * fall)
-        return Vector((-4200 * far ** 1.8, -900 * far ** 2.2, CLEAR * (1 - fall) + 500 * far ** 1.5 + 90 * (1 - ease(t, 8.6, DOWN))))
+        x, y, z, _ = along(LAND, t)
+        return Vector((x, y, z * (1 - ease(t, DOWN - 0.8, DOWN))))
     if clip == "takeoff":
-        up = CLEAR * ease(t, 0.3, 7.5)
-        u = max(0.0, t - 5.6)
-        return Vector((70 * u ** 2 * ease(u, 0, 2.0), -6 * u ** 2.6 * ease(u, 0, 3), up + 30 * u ** 1.7))
+        x, y, z, _ = along(LEAVE, t)
+        return Vector((x, y, z * ease(t, 0, 0.8)))
     return Vector((0, 0, 0))
 
 
@@ -848,8 +870,7 @@ def pose(clip, t):
     at = track(clip, t)
     v0, v1 = (at - track(clip, t - d)) / d, (track(clip, t + d) - at) / d
     v, a = (v0 + v1) / 2, (v1 - v0) / d
-    fast = ease(v.xy.length, 60, 420)
-    yaw = math.atan2(v.y, max(v.x, 1.0)) * fast
+    yaw = math.radians(along({"landing": LAND, "takeoff": LEAVE}[clip], t)[3]) if clip in ("landing", "takeoff") else 0.0
     ahead = a.x * math.cos(yaw) + a.y * math.sin(yaw)
     aside = -a.x * math.sin(yaw) + a.y * math.cos(yaw)
     air = ease(at.z, 4, 60)

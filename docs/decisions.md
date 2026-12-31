@@ -8,6 +8,7 @@ removed; git history has them.
 The mode should run on many maps. **The first map is not decided.** In order:
 
 1. **Choose the first map.** The owner decides, after seeing candidates in game. What makes a map fit:
+   - Few routes, and each of them leads to a fight (owner, 2026-12-30, after Wild).
    - CTs push into ground the Ts hold, as on hostage maps, over a long crossing.
    - At least two real routes with crossings between them, so the CTs can fake and the Ts can't watch everything.
    - An escape away from where the Ts start, with room and open sky for the helicopter.
@@ -29,9 +30,11 @@ The mode should run on many maps. **The first map is not decided.** In order:
 | Wrecked (Workshop 3433040330), bomb | The mode works. Picked for its look; its escape was in the Ts' start. Dropped |
 | Agency (Workshop 3339983232), hostage | Seen in game, mode not attached. The Ts' side is all indoors; the only open sky is the CTs' terrace, so the sides would have to swap |
 | Insertion2 (Workshop 3236615060), hostage | Seen in game, mode not attached. Its rescue zone is a lot with two parked helicopters; its CTs pick their insertion point, which the mode would replace |
-| Wild (Workshop 3300443462), hostage | The mode works (bot matches with escapes on foot, 2026-12-24 and 25). Helicopter in the Ts' cliff-top clearing, Ts moved to ten of the map's own deathmatch starts in the middle, CTs in their caves about 4900 units away. Awaits the owner's verdict |
+| Wild (Workshop 3300443462), hostage | The mode works (bot matches with escapes on foot, 2026-12-24 and 25). Helicopter in the Ts' cliff-top clearing, Ts moved to ten of the map's own deathmatch starts in the middle, CTs in their caves about 4900 units away. Dropped by the owner after playing it (2026-12-30): too many routes, which don't always lead to a fight |
 | Matinee (Workshop 3643838992), hostage | Seen in game, mode not attached. The Ts' side is indoors, no place for the helicopter |
 | Raid (Workshop 3494981432), hostage | Seen in game, mode not attached. The Ts start in a garage beside a yard; the author calls parts of its art uneven |
+| Office (CS2's own), hostage | Seen in game, mode not attached. Few routes. The sides would swap: the VIP starts in the offices and leaves through the building. The CTs' start is under a roof; the yards outside are small, room for the helicopter not measured |
+| Assault (Workshop 3694043544), hostage | Seen in game, mode not attached. A warehouse and the streets round it. The sides would swap, with the helicopter in the street, where wires cross; room not measured |
 
 **Not tested, needs other people or settings:** the HUD running in other languages (the length of its texts was checked in all 29).
 

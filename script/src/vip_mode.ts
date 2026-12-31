@@ -350,7 +350,7 @@ Instance.SetThink(() => {
 
 // ---- console (test servers: cheat commands need sv_cheats 1, see docs/decisions.md) -------------------------------
 Console.RegisterCheatCommand('vip_status', () => {
-  log(`live=${isLive()} roundOver=${roundOver} vip=${vipController()?.GetPlayerName() ?? 'none'} slot=${vipSlot} ` +
+  log(`live=${isLive()} roundOver=${roundOver} vip=${vipController()?.GetPlayerName() ?? 'none'} slot=${vipSlot} model=${vipPawn()?.GetModelName() ?? '-'} ` +
       `remaining=${GameRules.GetRoundRemainingTime().toFixed(1)} escape_zones=${Entities.FindByName(ENT.escape).length}` +
       (vipPawn() ? ` vip_pos=${[vipPawn()!.GetAbsOrigin().x, vipPawn()!.GetAbsOrigin().y, vipPawn()!.GetAbsOrigin().z].map(Math.round).join(' ')}` +
         ` from_vip: ct=${distancesFrom(vipPawn()!, TEAM_CT)} t=${distancesFrom(vipPawn()!, TEAM_T)}` : ''));

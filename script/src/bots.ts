@@ -14,10 +14,11 @@ const AHEAD = 500, CATCH_UP = 400;   // the lead waits this far ahead of the VIP
 const BEHIND = 200, TRAIL = 60;      // cover stays this far back on the VIP's own path; how many steps of it are kept
 const IN_THE_WAY = 120, STEP = 250;  // a bot nearer than this moves this far off
 const ASIDE_SECONDS = 1;
-const LEADS_FROM = 200;               // a bot VIP follows the first bot that moves this much farther away from it,
+const SET_OUT = 300;                  // a lead waits for the VIP only after it has gone this far from its start
+const LEADS_FROM = 100;               // a bot VIP follows the first bot that moves this much farther away from it,
 const BEHIND_LEAD = 300;              // this far back on that bot's own path
-const TOO_FAR = 700;                  // it stops when a person among the CTs is farther than this
-const PATIENCE_SECONDS = 5, ALONE_SECONDS = 10;  // it stands this long at most, then walks alone this long: standing in the open gets it killed
+const TOO_FAR = 700;                  // it stops when a person who is coming after it is farther than this
+const PATIENCE_SECONDS = 5, ALONE_SECONDS = 5;   // it stands this long at most, then walks alone this long: standing in the open gets it killed
 const STUCK_SECONDS = 3;         // escorts that stand this long far from the VIP go to the escape, until the VIP has moved on by AHEAD
 const SEE_EVERY_SECONDS = 0.5;
 const LOST_AFTER_SECONDS = 6;   // then the Ts search on, on the VIP's way to the helicopter
@@ -31,7 +32,7 @@ let leadWaits: Vector | undefined;   // where the lead waits now
 let trail: Vector[] = [];            // the VIP's path, newest last
 let asideUntil = 0;
 let lead: CSPlayerPawn | undefined;  // the bot that a bot VIP follows
-const walked = new Map<CSPlayerPawn, { away: number; path: Vector[] }>();   // each bot's path, and how far from the VIP it began
+const walked = new Map<CSPlayerPawn, { away: number; start: Vector; path: Vector[] }>();   // each bot's path, and how far from the VIP it began
 let rest: { at: Vector; since: number } | undefined;   // where a bot VIP stands, and since when
 let aloneUntil = 0;
 let led = false;                     // it has had a lead this round
@@ -55,12 +56,7 @@ const apart = (a: Vector, b: Vector): number => Math.hypot(a.x - b.x, a.y - b.y,
 function vipGoal(vip: CSPlayerPawn, bots: CSPlayerPawn[], people: CSPlayerPawn[], goal: Vector): Vector {
   const now = Instance.GetGameTime(), at = vip.GetAbsOrigin();
   if (bots.length + people.length === 0) return goal;
-  if (lead && !bots.includes(lead)) { lead = undefined; walked.clear(); }
-  for (const c of bots) {
-    const p = c.GetAbsOrigin(), known = walked.get(c);
-    if (!known) walked.set(c, { away: apart(p, at), path: [p] });
-    else if (apart(known.path[known.path.length - 1]!, p) > 20) known.path.push(p);
-  }
+  if (lead && !bots.includes(lead)) lead = undefined;
   if (!lead) {
     // At first the VIP stands, so a bot that gets farther away leads, whichever way the road turns. Later a bot may just have fallen behind.
     lead = bots.find((c) => {
@@ -73,10 +69,15 @@ function vipGoal(vip: CSPlayerPawn, bots: CSPlayerPawn[], people: CSPlayerPawn[]
   if (!rest || apart(rest.at, at) > 150) rest = { at, since: now };
   if (now < aloneUntil) return goal;
   if (now - rest.since > PATIENCE_SECONDS) {
-    aloneUntil = now + ALONE_SECONDS; led = true; rest = undefined; lead = undefined; walked.clear();
+    aloneUntil = now + ALONE_SECONDS; led = true; rest = undefined; lead = undefined;
     return goal;
   }
-  if (!lead || people.some((c) => apart(c.GetAbsOrigin(), at) > TOO_FAR)) return at;
+  // Only for a person who is behind and on the way: waiting for one who stands, or is ahead, could last for ever.
+  const comes = (c: CSPlayerPawn): boolean => {
+    const v = c.GetAbsVelocity();
+    return Math.hypot(v.x, v.y) > 50 && flat(c.GetAbsOrigin(), goal) > flat(at, goal);
+  };
+  if (!lead || people.some((c) => apart(c.GetAbsOrigin(), at) > TOO_FAR && comes(c))) return at;
   const p = lead.GetAbsOrigin(), own = walked.get(lead)!;
   if (apart(p, goal) < BEHIND_LEAD) return goal;
   // Drop what the VIP has walked already, so a lead that comes back does not pull it back, then go to the last point that is
@@ -96,13 +97,22 @@ function guard(vip: CSPlayerPawn, cts: CSPlayerPawn[]): void {
   const at = vip.GetAbsOrigin(), goal = Entities.FindByName(ENT.escape)[0]?.GetAbsOrigin() ?? at;
   const botVip = vip.GetPlayerController()?.IsBot() !== false;
   const bots = cts.filter((c) => c !== vip && c.GetPlayerController()?.IsBot());
+  for (const c of bots) {
+    const p = c.GetAbsOrigin(), known = walked.get(c);
+    if (!known) walked.set(c, { away: apart(p, at), start: p, path: [p] });
+    else if (apart(known.path[known.path.length - 1]!, p) > 20) known.path.push(p);
+  }
   const v = vip.GetAbsVelocity();
   /** In front of a VIP that walks, whichever way it takes; towards the helicopter while it stands. */
   const ahead = (p: Vector): boolean => Math.hypot(v.x, v.y) > 50
     ? (p.x - at.x) * v.x + (p.y - at.y) * v.y > 0 : flat(p, goal) < flat(at, goal);
   if (leadWaits && (apart(leadWaits, at) < CATCH_UP || !ahead(leadWaits))) leadWaits = undefined;
   const places = bots.map((c) => c.GetAbsOrigin());
-  leadWaits ??= places.find((p) => apart(p, at) > AHEAD && apart(p, at) < 2 * AHEAD && ahead(p));
+  // Some start this far ahead. If they waited there, while a bot VIP waits for one of them to set out, nobody would ever move.
+  if (!botVip || lead) {
+    leadWaits ??= bots.filter((c) => apart(c.GetAbsOrigin(), walked.get(c)!.start) > SET_OUT).map((c) => c.GetAbsOrigin())
+      .find((p) => apart(p, at) > AHEAD && apart(p, at) < 2 * AHEAD && ahead(p));
+  }
   const farthest = Math.max(0, ...places.filter((p) => flat(p, goal) < flat(at, goal)).map((p) => apart(p, at)));
   if (farthest > 2 * AHEAD) regroup = true; else if (farthest < AHEAD) regroup = false;
 
