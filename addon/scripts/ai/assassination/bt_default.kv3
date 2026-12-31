@@ -118,7 +118,7 @@
 														timeout = 60
 														child = { type = "condition_is_empty" input = "ShortTermAttackMemory" negated = 1 }
 													},
-													{ type = "action_wait" wait_time_min = 0.8 wait_time_max = 1 },
+													{ type = "action_wait" wait_time_min = 3 wait_time_max = 3.5 },
 												]
 											}
 										}
@@ -154,7 +154,7 @@
 													timeout = 60
 													child = { type = "condition_is_empty" input = "ShortTermAttackMemory" negated = 1 }
 												},
-												{ type = "action_wait" wait_time_min = 1 wait_time_max = 1.5 },
+												{ type = "action_wait" wait_time_min = 3 wait_time_max = 3.5 },
 											]
 										}
 									},
@@ -188,7 +188,7 @@
 													timeout = 60
 													child = { type = "condition_is_empty" input = "ShortTermAttackMemory" negated = 1 }
 												},
-												{ type = "action_wait" wait_time_min = 0.4 wait_time_max = 0.6 },
+												{ type = "action_wait" wait_time_min = 3 wait_time_max = 3.5 },
 											]
 										}
 									},

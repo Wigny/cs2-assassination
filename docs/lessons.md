@@ -38,6 +38,8 @@ failed, so that it is not tried the same way again. The short rules are in [CLAU
   once that they were in the way. The first measure of the fix was one lucky run, and was pushed before it was repeated.
 - **Shipped a workaround without saying so.** The trees told our markers apart by borrowed entity classes, though the rule asks for proof
   that no clean way exists. The owner had to ask. The clean way was there: the script decides, the bots walk to named places, as in Rush.
+- **Tested the escort on one route only.** The test VIP always walked the main road, where bots can follow. The owner took another way and no
+  bot left the base. Test the ways a player may take, places bots can't reach included.
 - **Caused the crashes it reported.** Three CS2 crashes were listed as unexplained; its own time limit on the test scripts had ended CS2.
   Check what the test did to the game before blaming the game or the mode, and never start CS2 under `timeout`.
 

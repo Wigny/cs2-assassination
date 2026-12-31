@@ -76,7 +76,7 @@ call (since dropped). The last state with the map, unfinished rooms included, is
 - **Bots play the objective** (owner, 2026-12-24, after Rush's example). This replaces "no custom bot VIP" of 2026-12-19, which rested
   on the belief that one tree for all bots can't give them different goals; it can. The VIP is any CT,
   person or bot alike, so a person also plays the escort (owner, 2026-12-26; until then a human CT came first). Around a person the CTs
-  take the point and cover, and stay out of the way (owner, 2026-12-25). A bot VIP waits for its escort and leaves with the
+  take the point and cover, and stay out of the way (owner, 2026-12-25). A bot VIP follows its escort, never leads it, and leaves with the
   helicopter (owner, 2026-12-26).
 - **HUD text is CS2's own translated strings** (owner, 2026-12-19): addons can't ship translations.
 - **The HUD looks like Valve's Rush** (owner, 2026-12-22): its left tab, message box and centre panel. Its room pictures are left
